@@ -1,7 +1,7 @@
 # THIẾT KẾ CƠ SỞ DỮ LIỆU - MODULE C: ĐẶT CHỖ VÀ PHIÊN SẠC
 **Dự án:** ChargeFlow — Hệ thống quản lý trạm sạc xe điện và điều phối công suất sạc  
 **Hệ quản trị CSDL:** MySQL 8.4 LTS (Storage Engine: InnoDB)  
-**Người phụ trách:** Thành viên 3  
+**Người phụ trách:** Thành viên 3: Lê Quang Huy-MSV:2551060628-67CNTT1 
 
 ---
 
