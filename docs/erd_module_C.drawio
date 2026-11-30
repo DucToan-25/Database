@@ -1,0 +1,242 @@
+<mxfile host="app.diagrams.net" modified="2026-11-30T14:58:00.000Z" agent="ChargeFlow-DB-Designer" version="24.7.17" type="device">
+  <diagram id="erd-module-c" name="Module C - Booking &amp; Charging Sessions">
+    <mxGraphModel dx="1420" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- TITLE -->
+        <mxCell id="title" value="CHARGEFLOW - ERD MODULE C: ĐẶT CHỖ VÀ PHIÊN SẠC (THÀNH VIÊN 3)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1A365D;" vertex="1" parent="1">
+          <mxGeometry x="340" y="20" width="720" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITY: users (Module A) -->
+        <mxCell id="tbl_users" value="users (Module A)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#F3F4F6;strokeColor=#6B7280;fontColor=#374151;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="210" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="users_pk" value="PK | user_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="tbl_users">
+          <mxGeometry y="30" width="210" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_info" value="     full_name, email, phone..." style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#6B7280;" vertex="1" parent="tbl_users">
+          <mxGeometry y="60" width="210" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITY: vehicles (Module A) -->
+        <mxCell id="tbl_vehicles" value="vehicles (Module A)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#F3F4F6;strokeColor=#6B7280;fontColor=#374151;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="250" width="210" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="veh_pk" value="PK | vehicle_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="tbl_vehicles">
+          <mxGeometry y="30" width="210" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="veh_info" value="     license_plate, battery_kwh..." style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#6B7280;" vertex="1" parent="tbl_vehicles">
+          <mxGeometry y="60" width="210" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITY: charge_points (Module B) -->
+        <mxCell id="tbl_cp" value="charge_points (Module B)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#F3F4F6;strokeColor=#6B7280;fontColor=#374151;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="400" width="210" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cp_pk" value="PK | charge_point_id : BIGINT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="tbl_cp">
+          <mxGeometry y="30" width="210" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cp_info" value="     connector_type_id, status..." style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#6B7280;" vertex="1" parent="tbl_cp">
+          <mxGeometry y="60" width="210" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- TABLE 1: reservations -->
+        <mxCell id="tbl_res" value="reservations" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="420" y="90" width="290" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="res_1" value="PK | reservation_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=#EFF6FF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;" vertex="1" parent="tbl_res">
+          <mxGeometry y="32" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_2" value="UK | reservation_code : VARCHAR(30)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="60" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_3" value="FK | user_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_res">
+          <mxGeometry y="88" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_4" value="FK | vehicle_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_res">
+          <mxGeometry y="116" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_5" value="FK | charge_point_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_res">
+          <mxGeometry y="144" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_6" value="     start_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="172" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_7" value="     end_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="200" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_8" value="     status : ENUM(...)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="228" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_9" value="     cancel_reason : VARCHAR(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="256" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_10" value="     created_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="284" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="res_11" value="     updated_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_res">
+          <mxGeometry y="312" width="290" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- TABLE 2: reservation_status_history -->
+        <mxCell id="tbl_hist" value="reservation_status_history" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="870" y="90" width="290" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_1" value="PK | history_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=#EFF6FF;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="32" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_2" value="FK | reservation_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="60" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_3" value="     old_status : VARCHAR(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="88" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_4" value="     new_status : VARCHAR(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="116" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_5" value="FK | changed_by : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="144" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_6" value="     note : VARCHAR(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="172" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="hist_7" value="     changed_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_hist">
+          <mxGeometry y="200" width="290" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- TABLE 3: charging_sessions -->
+        <mxCell id="tbl_ses" value="charging_sessions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="420" y="500" width="290" height="396" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_1" value="PK | session_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=#F0FDF4;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="32" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_2" value="UK | session_code : VARCHAR(30)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="60" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_3" value="FK, UK | reservation_id : BIGINT (NULL)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="88" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_4" value="FK | user_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="116" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_5" value="FK | vehicle_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="144" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_6" value="FK | charge_point_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="172" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_7" value="     started_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="200" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_8" value="     ended_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="228" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_9" value="     meter_start_kwh : DECIMAL(10,3)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="256" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_10" value="     meter_end_kwh : DECIMAL(10,3)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="284" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_11" value="     total_energy_kwh : DECIMAL(10,3)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="312" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_12" value="     status : ENUM(...)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="340" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ses_13" value="     stop_reason : VARCHAR(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_ses">
+          <mxGeometry y="368" width="290" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- TABLE 4: meter_readings -->
+        <mxCell id="tbl_meter" value="meter_readings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="870" y="500" width="290" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_1" value="PK | reading_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=#F0FDF4;align=left;verticalAlign=middle;spacingLeft=8;fontStyle=1;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="32" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_2" value="FK | session_id : BIGINT UNSIGNED" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#B45309;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="60" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_3" value="     measured_at : DATETIME" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="88" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_4" value="     cumulative_kwh : DECIMAL(10,3)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="116" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_5" value="     instant_power_kw : DECIMAL(7,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="144" width="290" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mtr_6" value="     source : ENUM('METER','SIMULATOR','MANUAL')" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;" vertex="1" parent="tbl_meter">
+          <mxGeometry y="172" width="290" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIPS -->
+        <!-- reservations -> reservation_status_history (1-N) -->
+        <mxCell id="rel_res_hist" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#1D4ED8;strokeWidth=2;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="res_1" target="hist_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- reservations -> charging_sessions (1 - 0..1) -->
+        <mxCell id="rel_res_ses" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#15803D;strokeWidth=2;endArrow=ERzeroToOne;startArrow=ERmandOne;" edge="1" parent="1" source="tbl_res" target="tbl_ses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- charging_sessions -> meter_readings (1-N) -->
+        <mxCell id="rel_ses_mtr" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#15803D;strokeWidth=2;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="ses_1" target="mtr_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- users -> reservations -->
+        <mxCell id="rel_usr_res" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="users_pk" target="res_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- vehicles -> reservations -->
+        <mxCell id="rel_veh_res" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="veh_pk" target="res_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- charge_points -> reservations -->
+        <mxCell id="rel_cp_res" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="cp_pk" target="res_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- users -> charging_sessions -->
+        <mxCell id="rel_usr_ses" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="tbl_users" target="ses_4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="113" y="210" />
+              <mxPoint x="330" y="210" />
+              <mxPoint x="330" y="630" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- vehicles -> charging_sessions -->
+        <mxCell id="rel_veh_ses" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="tbl_vehicles" target="ses_5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="113" y="365" />
+              <mxPoint x="310" y="365" />
+              <mxPoint x="310" y="658" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- charge_points -> charging_sessions -->
+        <mxCell id="rel_cp_ses" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;strokeColor=#6B7280;dashed=1;endArrow=ERmany;startArrow=ERmandOne;" edge="1" parent="1" source="tbl_cp" target="ses_6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="165" y="686" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
