@@ -1,33 +1,33 @@
-# Tài liệu bàn giao thiết kế CSDL — Module A: Tài khoản & Phương tiện (ChargeFlow)
+# Tài liệu bàn giao thiết kế CSDL — Phân hệ A: Tài khoản và phương tiện (ChargeFlow)
 
 - **Dự án:** ChargeFlow (Hệ thống quản lý và vận hành trạm sạc xe điện)
 - **Phân công:** TV1 — Ngày 2
-- **Phạm vi bàn giao:** Module A gồm đúng 5 bảng (`roles`, `users`, `vehicles`, `connector_types`, `vehicle_connector_compatibility`), quy ước đặt tên thống nhất toàn hệ thống và đặc tả tích hợp liên module phục vụ tổng hợp ERD toàn hệ thống.
-- **Hệ quản trị CSDL mục tiêu:** MySQL 8.4 LTS / Storage Engine `InnoDB`, bộ ký tự `utf8mb4`, collation `utf8mb4_0900_ai_ci`.
-- **Lưu ý phạm vi tài liệu:** Tài liệu tập trung vào mô hình dữ liệu quan hệ, Data Dictionary và quy tắc tích hợp (không bao gồm mã SQL DDL và thiết kế giao diện). Việc **phân loại tính năng/bảng/cột theo lộ trình MVP và Full cần TV1 và TV5 cùng rà soát và chốt thống nhất** trước khi đóng băng schema toàn hệ thống.
+- **Phạm vi bàn giao:** Phân hệ A gồm đúng 5 bảng (`roles`, `users`, `vehicles`, `connector_types`, `vehicle_connector_compatibility`), quy ước đặt tên thống nhất toàn hệ thống và đặc tả tích hợp liên phân hệ phục vụ tổng hợp sơ đồ thực thể liên kết toàn hệ thống.
+- **Hệ quản trị CSDL mục tiêu:** MySQL 8.4 LTS / bộ máy lưu trữ `InnoDB`, bộ ký tự `utf8mb4`, quy tắc so sánh `utf8mb4_0900_ai_ci`.
+- **Lưu ý phạm vi tài liệu:** Tài liệu tập trung vào mô hình dữ liệu quan hệ, Từ điển dữ liệu và quy tắc tích hợp (không bao gồm mã SQL lệnh tạo bảng và thiết kế giao diện). Việc **phân loại tính năng/bảng/cột theo lộ trình bản tối thiểu và bản mở rộng cần TV1 và TV5 cùng rà soát và chốt thống nhất** trước khi đóng băng lược đồ toàn hệ thống.
 
 ---
 
-## 1. Quy ước đặt tên & Chuẩn thiết kế toàn hệ thống ChargeFlow
+## 1. Quy ước đặt tên và chuẩn thiết kế toàn hệ thống ChargeFlow
 
-Để TV1 tổng hợp ERD các module thành **ERD toàn hệ thống** đồng nhất, toàn bộ các module trong ChargeFlow áp dụng thống nhất các quy ước sau:
+Để TV1 tổng hợp sơ đồ thực thể liên kết các phân hệ thành **sơ đồ thực thể liên kết toàn hệ thống** đồng nhất, toàn bộ các phân hệ trong ChargeFlow áp dụng thống nhất các quy ước sau:
 
 | Đối tượng | Quy ước đặt tên | Quy tắc & Ví dụ |
 |---|---|---|
 | **Tên bảng** | `lower_snake_case`, danh từ **số nhiều** | `roles`, `users`, `vehicles`, `connector_types`. Với bảng nối N-N, ghép tên thực thể mang ý nghĩa quan hệ bằng `lower_snake_case`: `vehicle_connector_compatibility`. |
 | **Tên cột** | `lower_snake_case` | `full_name`, `phone_number`, `license_plate`, `battery_capacity_kwh`. |
-| **Khóa chính (PK)** | `<table>_id` (dạng số ít của tên bảng + `_id`) | `roles` → `role_id`, `users` → `user_id`, `vehicles` → `vehicle_id`, `connector_types` → `connector_type_id`. Bảng nối N-N dùng Composite PK ghép từ các FK thành phần. |
+| **Khóa chính (PK)** | `<table>_id` (dạng số ít của tên bảng + `_id`) | `roles` → `role_id`, `users` → `user_id`, `vehicles` → `vehicle_id`, `connector_types` → `connector_type_id`. Bảng nối N-N dùng khóa chính ghép ghép từ các FK thành phần. |
 | **Khóa ngoại (FK)** | Giữ nguyên tên `<table>_id` của bảng được tham chiếu | `users.role_id` → `roles(role_id)`; `vehicles.user_id` → `users(user_id)`. Nếu một bảng có nhiều FK cùng trỏ về một bảng (ví dụ nhiều vai trò người dùng), thêm tiền tố vai trò: `<vai_trò>_user_id` (cần chốt khi tích hợp). |
-| **Cột Boolean** | Tiền tố `is_`, `has_`, `requires_` kiểu `TINYINT(1)` | `is_active`, `is_default`, `is_primary`, `requires_adapter` (giá trị `0` hoặc `1`, kèm `CHECK` trong MySQL 8.4). |
+| **Cột Giá trị đúng hoặc sai** | Tiền tố `is_`, `has_`, `requires_` kiểu `TINYINT(1)` | `is_active`, `is_default`, `is_primary`, `requires_adapter` (giá trị `0` hoặc `1`, kèm `CHECK` trong MySQL 8.4). |
 | **Cột thời gian** | Hậu tố `_at` kiểu `DATETIME`, lưu theo múi giờ **UTC** | `created_at`, `updated_at`, `deleted_at`, `email_verified_at`, `last_login_at`. |
-| **Tên chỉ mục & Ràng buộc** | `<tiền_tố>_<tên_bảng>_<tên_cột/ý_nghĩa>` | - FK: `fk_<bảng_con>_<bảng_cha>`<br>- Unique: `uq_<bảng>_<cột>`<br>- Check: `ck_<bảng>_<mô_tả>`<br>- Index: `idx_<bảng>_<cột>` |
-| **Kiểu dữ liệu chuẩn** | Thống nhất cho MySQL 8.4 / InnoDB | - ID thực thể chính: `BIGINT UNSIGNED` (`AUTO_INCREMENT`)<br>- ID danh mục ít bản ghi: `INT UNSIGNED` (`AUTO_INCREMENT`)<br>- Giá trị số thực đo lường (kWh, kW): `DECIMAL(6,2)`<br>- Trạng thái hữu hạn: `VARCHAR(30)` + `CHECK (...)` (hạn chế dùng `ENUM` để dễ mở rộng không gây lock/rebuild bảng lớn). |
+| **Tên chỉ mục & Ràng buộc** | `<tiền_tố>_<tên_bảng>_<tên_cột/ý_nghĩa>` | - FK: `fk_<bảng_con>_<bảng_cha>`<br>- Unique: `uq_<bảng>_<cột>`<br>- Check: `ck_<bảng>_<mô_tả>`<br>- chỉ mục: `idx_<bảng>_<cột>` |
+| **Kiểu dữ liệu chuẩn** | Thống nhất cho MySQL 8.4 / InnoDB | - mã định danh thực thể chính: `BIGINT UNSIGNED` (`AUTO_INCREMENT`)<br>- mã định danh danh mục ít bản ghi: `INT UNSIGNED` (`AUTO_INCREMENT`)<br>- Giá trị số thực đo lường (kWh, kW): `DECIMAL(6,2)`<br>- Trạng thái hữu hạn: `VARCHAR(30)` + `CHECK (...)` (hạn chế dùng `ENUM` để dễ mở rộng không gây khóa hoặc xây dựng lại bảng lớn). |
 
 > **Lưu ý đồng bộ kiểu khóa ngoại trong InnoDB:** Cột FK bắt buộc phải trùng khớp **100%** kiểu dữ liệu và thuộc tính dấu (`UNSIGNED`) với cột PK mà nó tham chiếu.
 
 ---
 
-## 2. Sơ đồ ERD Module A (Mermaid)
+## 2. Sơ đồ thực thể liên kết phân hệ A
 
 ```mermaid
 erDiagram
@@ -48,7 +48,7 @@ erDiagram
         VARCHAR password_hash
         VARCHAR full_name
         VARCHAR phone_number UK
-        VARCHAR avatar_url
+        VARCHAR ảnh đại diện_url
         VARCHAR status
         DATETIME email_verified_at
         DATETIME last_login_at
@@ -106,11 +106,11 @@ erDiagram
     connector_types ||--o{ vehicle_connector_compatibility : "tuong_thich_voi"
 ```
 
-*(Ghi chú ký hiệu Mermaid: `roles.role_id` và `connector_types.connector_type_id` là `INT UNSIGNED`; `users.user_id` và `vehicles.vehicle_id` là `BIGINT UNSIGNED`; các cột `TINYINT` là `TINYINT(1)`; các cột `DECIMAL` là `DECIMAL(6,2)`. Chi tiết độ dài và ràng buộc xem tại Mục 4.)*
+*(Ghi chú ký hiệu sơ đồ: `roles.role_id` và `connector_types.connector_type_id` là `INT UNSIGNED`; `users.user_id` và `vehicles.vehicle_id` là `BIGINT UNSIGNED`; các cột `TINYINT` là `TINYINT(1)`; các cột `DECIMAL` là `DECIMAL(6,2)`. Chi tiết độ dài và ràng buộc xem tại Mục 4.)*
 
 ---
 
-## 3. Giải thích quan hệ dữ liệu trong Module A
+## 3. Giải thích quan hệ dữ liệu trong phân hệ A
 
 ### 3.1. Quan hệ `roles` (1) — `users` (N): Phân quyền qua FK
 - Một vai trò trong `roles` có thể được gán cho **0 hoặc nhiều** tài khoản trong `users`; mỗi tài khoản trong `users` bắt buộc thuộc về **đúng 1** vai trò thông qua khóa ngoại `users.role_id` (`NOT NULL`).
@@ -123,17 +123,17 @@ erDiagram
 - Tài khoản không phải tài xế (ví dụ quản trị viên) có thể có `0` xe; tài xế có nhiều xe có thể đánh dấu 1 xe ưu tiên (`is_default = 1`) để giao diện gợi ý nhanh đầu nối phù hợp khi tìm trạm hoặc đặt lịch sạc.
 
 ### 3.3. Danh mục `connector_types` và bảng nối N-N `vehicle_connector_compatibility`
-- **Vì sao cần quan hệ N-N:**
+- **Vì sao cần quan hệ nhiều - nhiều:**
   - Một chiếc xe điện (`vehicles`) có thể tương thích với **nhiều** loại đầu nối sạc khác nhau (ví dụ: xe có cả cổng AC `Type 2` và cổng DC `CCS2`, hoặc dùng thêm bộ chuyển đổi sang `NACS`/`CHAdeMO`).
   - Ngược lại, một loại đầu nối (`connector_types`) dùng chung cho **nhiều** dòng xe/chiếc xe khác nhau trong hệ thống.
 - **Cách tổ chức bảng nối `vehicle_connector_compatibility`:**
-  - Thay vì tạo khóa giả `id`, bảng sử dụng **Composite Primary Key `(vehicle_id, connector_type_id)`**. Trong InnoDB, Composite PK vừa là Clustered Index tối ưu truy vấn theo xe, vừa ép buộc về mặt vật lý rằng mỗi cặp `(vehicle_id, connector_type_id)` chỉ xuất hiện tối đa **1 lần**.
-  - Hai thành phần của Composite PK đồng thời là hai khóa ngoại trỏ về `vehicles(vehicle_id)` và `connector_types(connector_type_id)`.
-  - Các thuộc tính đi kèm trên quan hệ (`is_primary`, `requires_adapter`, `max_supported_power_kw`) mô tả đặc thù tương thích của riêng cặp xe–đầu nối đó (ví dụ: phân biệt cổng nguyên bản trên thân xe với cổng phải gắn adapter chuyển đổi).
+  - Thay vì tạo khóa giả `id`, bảng sử dụng **khóa chính ghép `(vehicle_id, connector_type_id)`**. Trong InnoDB, khóa chính ghép vừa là chỉ mục cụm tối ưu truy vấn theo xe, vừa ép buộc về mặt vật lý rằng mỗi cặp `(vehicle_id, connector_type_id)` chỉ xuất hiện tối đa **1 lần**.
+  - Hai thành phần của khóa chính ghép đồng thời là hai khóa ngoại trỏ về `vehicles(vehicle_id)` và `connector_types(connector_type_id)`.
+  - Các thuộc tính đi kèm trên quan hệ (`is_primary`, `requires_adapter`, `max_supported_power_kw`) mô tả đặc thù tương thích của riêng cặp xe–đầu nối đó (ví dụ: phân biệt cổng nguyên bản trên thân xe với cổng phải gắn bộ chuyển đổi chuyển đổi).
 
 ---
 
-## 4. Data Dictionary chi tiết từng bảng
+## 4. Từ điển dữ liệu chi tiết từng bảng
 
 ### 4.1. Bảng `roles` (Danh mục vai trò hệ thống)
 
@@ -149,8 +149,8 @@ erDiagram
 | `created_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP` | — | — | Thời điểm tạo bản ghi (UTC). |
 | `updated_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | — | Thời điểm cập nhật gần nhất (UTC). |
 
-- **Chỉ mục (Indexes):**
-  - `PRIMARY KEY (role_id)` — Clustered index mặc định.
+- **Chỉ mục (chỉ mục):**
+  - `PRIMARY KEY (role_id)` — chỉ mục cụm mặc định.
   - `uq_roles_code (code)` — Đảm bảo mã vai trò không trùng lặp, phục vụ tra cứu nhanh theo mã.
   - `idx_roles_is_active (is_active)` — Lọc danh sách vai trò đang kích hoạt.
 - **Khóa ngoại & Quy tắc xóa:** Không có FK đi ra. Các bảng con (`users`) trỏ vào `roles` phải dùng `ON DELETE RESTRICT` để không xóa mất vai trò đang có người dùng.
@@ -168,8 +168,8 @@ erDiagram
 | `email` | `VARCHAR(255)` | — | `NOT NULL` | — | **UNIQUE** (`uq_users_email`) | `CHAR_LENGTH(TRIM(email)) > 0` | Email đăng nhập duy nhất; chuẩn hóa chữ thường trước khi lưu. |
 | `password_hash` | `VARCHAR(255)` | — | `NOT NULL` | — | — | `CHAR_LENGTH(password_hash) > 0` | Chuỗi băm mật khẩu (Argon2id/bcrypt); không bao giờ lưu mật khẩu thô. |
 | `full_name` | `VARCHAR(150)` | — | `NOT NULL` | — | — | `CHAR_LENGTH(TRIM(full_name)) > 0` | Họ và tên hiển thị của người dùng. |
-| `phone_number` | `VARCHAR(20)` | — | `NULL` | `NULL` | **UNIQUE** (`uq_users_phone_number`) | `phone_number IS NULL OR CHAR_LENGTH(TRIM(phone_number)) > 0` | Số điện thoại liên hệ (khuyến nghị chuẩn E.164, vd `+84901234567`). |
-| `avatar_url` | `VARCHAR(500)` | — | `NULL` | `NULL` | — | — | Đường dẫn ảnh đại diện của người dùng. |
+| `phone_number` | `VARCHAR(20)` | — | `NULL` | `NULL` | **UNIQUE** (`uq_users_phone_number`) | `phone_number IS NULL OR CHAR_LENGTH(TRIM(phone_number)) > 0` | Số điện thoại liên hệ (khuyến nghị chuẩn chuẩn số điện thoại quốc tế E.164, vd `+84901234567`). |
+| `ảnh đại diện_url` | `VARCHAR(500)` | — | `NULL` | `NULL` | — | — | Đường dẫn ảnh đại diện của người dùng. |
 | `status` | `VARCHAR(30)` | — | `NOT NULL` | `'PENDING_VERIFICATION'` | — | `status IN ('PENDING_VERIFICATION', 'ACTIVE', 'INACTIVE', 'SUSPENDED')` | Trạng thái tài khoản: chờ xác thực, đang hoạt động, ngừng kích hoạt, bị tạm khóa. |
 | `email_verified_at` | `DATETIME` | — | `NULL` | `NULL` | — | — | Thời điểm xác thực email thành công (`NULL` nếu chưa xác thực). |
 | `last_login_at` | `DATETIME` | — | `NULL` | `NULL` | — | — | Thời điểm đăng nhập thành công gần nhất (UTC). |
@@ -177,8 +177,8 @@ erDiagram
 | `updated_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | — | Thời điểm cập nhật thông tin gần nhất (UTC). |
 | `deleted_at` | `DATETIME` | — | `NULL` | `NULL` | — | — | Dấu thời gian xóa mềm (`NULL` nếu tài khoản chưa bị xóa). |
 
-- **Chỉ mục (Indexes):**
-  - `PRIMARY KEY (user_id)` — Clustered index.
+- **Chỉ mục (chỉ mục):**
+  - `PRIMARY KEY (user_id)` — chỉ mục cụm.
   - `uq_users_email (email)` — Đảm bảo email đăng nhập duy nhất và tối ưu truy vấn đăng nhập.
   - `uq_users_phone_number (phone_number)` — Đảm bảo không trùng số điện thoại khi giá trị khác `NULL` (trong MySQL InnoDB, chỉ mục `UNIQUE` cho phép nhiều giá trị `NULL`).
   - `idx_users_role_id (role_id)` — Tối ưu tra cứu/lọc tài khoản theo vai trò và phục vụ kiểm tra FK.
@@ -187,7 +187,7 @@ erDiagram
 - **Khóa ngoại & Quy tắc xóa:**
   - `fk_users_roles`: `users.role_id` → `roles(role_id)`
     - `ON DELETE RESTRICT`: Không cho phép xóa vai trò nếu vẫn còn tài khoản đang gắn vai trò đó.
-    - `ON UPDATE CASCADE`: Tự động đồng bộ nếu `role_id` thay đổi (hiếm khi xảy ra với surrogate key).
+    - `ON UPDATE CASCADE`: Tự động đồng bộ nếu `role_id` thay đổi (hiếm khi xảy ra với khóa thay thế).
 
 ---
 
@@ -203,7 +203,7 @@ erDiagram
 | `model` | `VARCHAR(100)` | — | `NOT NULL` | — | — | `CHAR_LENGTH(TRIM(model)) > 0` | Dòng xe / phiên bản (vd: `VF 8 Plus`, `Model 3`). |
 | `model_year` | `SMALLINT UNSIGNED` | — | `NULL` | `NULL` | — | `model_year IS NULL OR (model_year BETWEEN 1990 AND 2100)` | Năm sản xuất / đời xe. |
 | `license_plate` | `VARCHAR(20)` | — | `NULL` | `NULL` | **UNIQUE** (`uq_vehicles_license_plate`) | `license_plate IS NULL OR CHAR_LENGTH(TRIM(license_plate)) > 0` | Biển số xe (chuẩn hóa viết hoa, bỏ khoảng trắng thừa). Cho phép `NULL` khi xe chưa cấp biển. |
-| `vin` | `VARCHAR(17)` | — | `NULL` | `NULL` | **UNIQUE** (`uq_vehicles_vin`) | `vin IS NULL OR CHAR_LENGTH(vin) = 17` | Số khung chuẩn ISO 3779 (17 ký tự), phục vụ xác thực nâng cao (Autocharge / Plug & Charge). |
+| `vin` | `VARCHAR(17)` | — | `NULL` | `NULL` | **UNIQUE** (`uq_vehicles_vin`) | `vin IS NULL OR CHAR_LENGTH(vin) = 17` | Số khung chuẩn ISO 3779 (17 ký tự), phục vụ xác thực nâng cao (xác thực khi cắm sạc). |
 | `battery_capacity_kwh` | `DECIMAL(6,2)` | — | `NULL` | `NULL` | — | `battery_capacity_kwh IS NULL OR battery_capacity_kwh > 0` | Dung lượng pin định danh của xe (đơn vị: kWh). |
 | `max_ac_power_kw` | `DECIMAL(6,2)` | — | `NULL` | `NULL` | — | `max_ac_power_kw IS NULL OR max_ac_power_kw > 0` | Công suất sạc AC tối đa bộ sạc trên xe (OBC) tiếp nhận (đơn vị: kW). |
 | `max_dc_power_kw` | `DECIMAL(6,2)` | — | `NULL` | `NULL` | — | `max_dc_power_kw IS NULL OR max_dc_power_kw > 0` | Công suất sạc nhanh DC tối đa xe tiếp nhận (đơn vị: kW). |
@@ -213,22 +213,22 @@ erDiagram
 | `updated_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | — | Thời điểm cập nhật thông tin xe (UTC). |
 | `deleted_at` | `DATETIME` | — | `NULL` | `NULL` | — | — | Dấu thời gian xóa mềm (`NULL` nếu chưa bị xóa). |
 
-- **Chỉ mục (Indexes):**
-  - `PRIMARY KEY (vehicle_id)` — Clustered index.
+- **Chỉ mục (chỉ mục):**
+  - `PRIMARY KEY (vehicle_id)` — chỉ mục cụm.
   - `uq_vehicles_license_plate (license_plate)` — Ngăn trùng biển số giữa các xe đang đăng ký (cho phép nhiều `NULL`).
   - `uq_vehicles_vin (vin)` — Ngăn trùng số khung VIN khi có nhập (cho phép nhiều `NULL`).
   - `idx_vehicles_user_active (user_id, is_active)` — Tối ưu lấy danh sách xe đang hoạt động của một người dùng.
   - `idx_vehicles_user_default (user_id, is_default)` — Tối ưu lấy nhanh xe mặc định của người dùng.
 - **Khóa ngoại & Quy tắc xóa:**
   - `fk_vehicles_users`: `vehicles.user_id` → `users(user_id)`
-    - `ON DELETE RESTRICT`: Không cho phép xóa cứng bản ghi `users` khi người dùng vẫn còn xe liên kết, tránh làm đứt gãy dữ liệu xe và lịch sử phiên sạc ở các module khác.
+    - `ON DELETE RESTRICT`: Không cho phép xóa cứng bản ghi `users` khi người dùng vẫn còn xe liên kết, tránh làm đứt gãy dữ liệu xe và lịch sử phiên sạc ở các phân hệ khác.
     - `ON UPDATE CASCADE`: Đồng bộ nếu khóa chính thay đổi.
 
 ---
 
 ### 4.4. Bảng `connector_types` (Danh mục loại đầu nối sạc)
 
-**Mục đích:** Chuẩn hóa danh mục các chuẩn đầu nối sạc điện (AC/DC) làm tham chiếu chung cho xe của người dùng (Module A) và cổng sạc tại trạm (Module Trạm sạc).
+**Mục đích:** Chuẩn hóa danh mục các chuẩn đầu nối sạc điện (AC/DC) làm tham chiếu chung cho xe của người dùng (Phân hệ A) và cổng sạc tại trạm (Phân hệ Trạm sạc).
 
 | Tên cột | Kiểu dữ liệu (MySQL 8.4/InnoDB) | PK / FK | NULL | DEFAULT | UNIQUE | CHECK / Ràng buộc giá trị | Mô tả nghiệp vụ |
 |---|---|---|---|---|---|---|---|
@@ -244,11 +244,11 @@ erDiagram
 | `created_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP` | — | — | Thời điểm tạo bản ghi (UTC). |
 | `updated_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | — | Thời điểm cập nhật gần nhất (UTC). |
 
-- **Chỉ mục (Indexes):**
-  - `PRIMARY KEY (connector_type_id)` — Clustered index.
+- **Chỉ mục (chỉ mục):**
+  - `PRIMARY KEY (connector_type_id)` — chỉ mục cụm.
   - `uq_connector_types_code (code)` — Đảm bảo mã chuẩn đầu nối không trùng lặp.
   - `idx_connector_types_current_active (current_type, is_active)` — Lọc nhanh đầu nối AC/DC đang hiệu lực.
-- **Khóa ngoại & Quy tắc xóa:** Không có FK đi ra. Các bảng tham chiếu đến `connector_types` (như `vehicle_connector_compatibility` và cổng sạc ở module khác) phải dùng `ON DELETE RESTRICT`.
+- **Khóa ngoại & Quy tắc xóa:** Không có FK đi ra. Các bảng tham chiếu đến `connector_types` (như `vehicle_connector_compatibility` và cổng sạc ở phân hệ khác) phải dùng `ON DELETE RESTRICT`.
 
 ---
 
@@ -258,17 +258,17 @@ erDiagram
 
 | Tên cột | Kiểu dữ liệu (MySQL 8.4/InnoDB) | PK / FK | NULL | DEFAULT | UNIQUE | CHECK / Ràng buộc giá trị | Mô tả nghiệp vụ |
 |---|---|---|---|---|---|---|---|
-| `vehicle_id` | `BIGINT UNSIGNED` | **PK (1/2)**, **FK** → `vehicles(vehicle_id)` | `NOT NULL` | — | Thuộc Composite PK | Tham chiếu `vehicles.vehicle_id` | Phương tiện được khai báo tương thích. |
-| `connector_type_id` | `INT UNSIGNED` | **PK (2/2)**, **FK** → `connector_types(connector_type_id)` | `NOT NULL` | — | Thuộc Composite PK | Tham chiếu `connector_types.connector_type_id` | Loại đầu nối tương thích với phương tiện. |
+| `vehicle_id` | `BIGINT UNSIGNED` | **PK (1/2)**, **FK** → `vehicles(vehicle_id)` | `NOT NULL` | — | Thuộc khóa chính ghép | Tham chiếu `vehicles.vehicle_id` | Phương tiện được khai báo tương thích. |
+| `connector_type_id` | `INT UNSIGNED` | **PK (2/2)**, **FK** → `connector_types(connector_type_id)` | `NOT NULL` | — | Thuộc khóa chính ghép | Tham chiếu `connector_types.connector_type_id` | Loại đầu nối tương thích với phương tiện. |
 | `is_primary` | `TINYINT(1)` | — | `NOT NULL` | `0` | — | `is_primary IN (0, 1)` | Đánh dấu đầu nối chính/ưu tiên của xe (`1`: đầu nối chính, `0`: phụ). |
-| `requires_adapter` | `TINYINT(1)` | — | `NOT NULL` | `0` | — | `requires_adapter IN (0, 1)` | Cờ xác định có cần bộ chuyển đổi hay không (`0`: cổng nguyên bản, `1`: cần adapter). |
-| `max_supported_power_kw` | `DECIMAL(6,2)` | — | `NULL` | `NULL` | — | `max_supported_power_kw IS NULL OR max_supported_power_kw > 0` | Công suất tối đa thực tế cho cặp xe–đầu nối này (đơn vị: kW, vd khi bị giới hạn bởi adapter). |
-| `notes` | `VARCHAR(255)` | — | `NULL` | `NULL` | — | — | Ghi chú thêm (vd: thông tin adapter đang sử dụng). |
+| `requires_adapter` | `TINYINT(1)` | — | `NOT NULL` | `0` | — | `requires_adapter IN (0, 1)` | Cờ xác định có cần bộ chuyển đổi hay không (`0`: cổng nguyên bản, `1`: cần bộ chuyển đổi). |
+| `max_supported_power_kw` | `DECIMAL(6,2)` | — | `NULL` | `NULL` | — | `max_supported_power_kw IS NULL OR max_supported_power_kw > 0` | Công suất tối đa thực tế cho cặp xe–đầu nối này (đơn vị: kW, vd khi bị giới hạn bởi bộ chuyển đổi). |
+| `notes` | `VARCHAR(255)` | — | `NULL` | `NULL` | — | — | Ghi chú thêm (vd: thông tin bộ chuyển đổi đang sử dụng). |
 | `created_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP` | — | — | Thời điểm thiết lập tương thích (UTC). |
 | `updated_at` | `DATETIME` | — | `NOT NULL` | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | — | — | Thời điểm cập nhật cấu hình (UTC). |
 
-- **Chỉ mục (Indexes):**
-  - `PRIMARY KEY (vehicle_id, connector_type_id)` — **Composite PK** đóng vai trò Clustered Index trong InnoDB, vừa đảm bảo không trùng cặp `(vehicle_id, connector_type_id)`, vừa tối ưu truy vấn "xe này dùng được đầu nối nào".
+- **Chỉ mục (chỉ mục):**
+  - `PRIMARY KEY (vehicle_id, connector_type_id)` — **khóa chính ghép** đóng vai trò chỉ mục cụm trong InnoDB, vừa đảm bảo không trùng cặp `(vehicle_id, connector_type_id)`, vừa tối ưu truy vấn "xe này dùng được đầu nối nào".
   - `idx_vcc_connector_vehicle (connector_type_id, vehicle_id)` — Chỉ mục phụ đảo chiều, tối ưu truy vấn "những xe nào tương thích với loại đầu nối X" và phục vụ kiểm tra FK phía `connector_types`.
 - **Khóa ngoại & Quy tắc xóa:**
   - `fk_vcc_vehicles`: `vehicle_connector_compatibility.vehicle_id` → `vehicles(vehicle_id)`
@@ -280,60 +280,60 @@ erDiagram
 
 ---
 
-## 5. Quy tắc nghiệp vụ & Toàn vẹn dữ liệu (Module A)
+## 5. Quy tắc nghiệp vụ và toàn vẹn dữ liệu (Phân hệ A)
 
 1. **Email đăng nhập duy nhất và chuẩn hóa:**
    - Trường `users.email` là `NOT NULL` và có ràng buộc `UNIQUE`.
-   - Với collation `utf8mb4_0900_ai_ci`, MySQL so sánh không phân biệt hoa/thường (`A@gmail.com` và `a@gmail.com` bị coi là trùng và bị chặn bởi `uq_users_email`). Tầng ứng dụng vẫn phải `TRIM` và chuyển về chữ thường trước khi lưu để hiển thị và hash/so khớp nhất quán.
-   - Nếu hỗ trợ đóng tài khoản vĩnh viễn nhưng vẫn giữ `deleted_at` để kiểm toán, cần lưu ý ràng buộc `UNIQUE(email)` vẫn có hiệu lực trên cả dòng đã xóa mềm. Khi cần cho phép đăng ký lại cùng email cũ, quy trình xóa tài khoản phải ẩn danh hóa email cũ (ví dụ đổi thành dạng mã hóa theo `user_id` + timestamp) trước khi đặt `deleted_at`.
+   - Với quy tắc so sánh `utf8mb4_0900_ai_ci`, MySQL so sánh không phân biệt hoa/thường (`A@gmail.com` và `a@gmail.com` bị coi là trùng và bị chặn bởi `uq_users_email`). Tầng ứng dụng vẫn phải `TRIM` và chuyển về chữ thường trước khi lưu để hiển thị và băm/so khớp nhất quán.
+   - Nếu hỗ trợ đóng tài khoản vĩnh viễn nhưng vẫn giữ `deleted_at` để kiểm toán, cần lưu ý ràng buộc `UNIQUE(email)` vẫn có hiệu lực trên cả dòng đã xóa mềm. Khi cần cho phép đăng ký lại cùng email cũ, quy trình xóa tài khoản phải ẩn danh hóa email cũ (ví dụ đổi thành dạng mã hóa theo `user_id` + dấu thời gian) trước khi đặt `deleted_at`.
 2. **Phân quyền chặt chẽ qua khóa ngoại `roles`:**
    - Mọi tài khoản bắt buộc gắn `users.role_id` hợp lệ đang có trong `roles`.
    - Không cấp mới vai trò có `roles.is_active = 0` ở tầng nghiệp vụ.
 3. **Quyền sở hữu và xe mặc định của người dùng:**
    - Một xe bắt buộc gắn với 1 tài khoản (`vehicles.user_id NOT NULL`).
-   - Tại một thời điểm, mỗi người dùng chỉ nên có **tối đa 1 xe đang hoạt động có `is_default = 1`**. Vì MySQL 8.4 không hỗ trợ Partial Unique Index (`WHERE is_default = 1`), quy tắc này được đảm bảo bằng transaction ở tầng ứng dụng (đặt tất cả xe khác của `user_id` về `is_default = 0` trước khi đặt xe mục tiêu thành `1`), hoặc cân nhắc bổ sung cột sinh (`GENERATED COLUMN`) nếu cần ép ở mức DB.
-   - Khi chuyển quyền sở hữu xe cho người khác (nếu hỗ trợ), không tự ý ghi đè `user_id` nếu xe đã gắn với lịch sử phiên sạc của chủ cũ để tránh sai lệch lịch sử; thay vào đó đánh dấu `is_active = 0` / `deleted_at` ở tài khoản cũ hoặc xử lý theo quy tắc liên module sau khi chốt với TV3.
+   - Tại một thời điểm, mỗi người dùng chỉ nên có **tối đa 1 xe đang hoạt động có `is_default = 1`**. Vì MySQL 8.4 không hỗ trợ chỉ mục duy nhất có điều kiện (`WHERE is_default = 1`), quy tắc này được đảm bảo bằng giao dịch ở tầng ứng dụng (đặt tất cả xe khác của `user_id` về `is_default = 0` trước khi đặt xe mục tiêu thành `1`), hoặc cân nhắc bổ sung cột sinh (`GENERATED COLUMN`) nếu cần ép ở mức DB.
+   - Khi chuyển quyền sở hữu xe cho người khác (nếu hỗ trợ), không tự ý ghi đè `user_id` nếu xe đã gắn với lịch sử phiên sạc của chủ cũ để tránh sai lệch lịch sử; thay vào đó đánh dấu `is_active = 0` / `deleted_at` ở tài khoản cũ hoặc xử lý theo quy tắc liên phân hệ sau khi chốt với TV3.
 4. **Toàn vẹn bảng nối `vehicle_connector_compatibility`:**
-   - Composite PK `(vehicle_id, connector_type_id)` cấm lưu trùng 2 dòng cho cùng 1 cặp xe và đầu nối.
+   - khóa chính ghép `(vehicle_id, connector_type_id)` cấm lưu trùng 2 dòng cho cùng 1 cặp xe và đầu nối.
    - Tầng ứng dụng chỉ cho phép người dùng chọn thêm các `connector_type_id` có `connector_types.is_active = 1`.
    - Mỗi xe nên có ít nhất 1 đầu nối tương thích khi đưa vào sử dụng tìm trạm/đặt sạc. Nếu một xe có nhiều đầu nối, chỉ cho phép **tối đa 1 dòng có `is_primary = 1` trên mỗi `vehicle_id`**:
-     - Đây là **ràng buộc nhiều dòng (cross-row constraint)** theo nhóm `vehicle_id`, **không thể bảo đảm bằng ràng buộc `CHECK` một dòng** của MySQL 8.4 (và Composite PK `(vehicle_id, connector_type_id)` chỉ chống trùng cặp, không giới hạn số lượng `is_primary = 1`).
-     - Cần giữ nguyên Composite PK `(vehicle_id, connector_type_id)` như hiện tại và thực thi quy tắc này **một cách nguyên tử (atomic)** bằng **transaction kết hợp khóa bản ghi xe cha** (khóa dòng `vehicles` tương ứng trước khi đặt các dòng `is_primary = 1` cũ của `vehicle_id` về `0` rồi mới gán `1` cho đầu nối mới) **hoặc bằng trigger phù hợp** (`BEFORE INSERT` / `BEFORE UPDATE`) để ngăn race condition khi cập nhật đồng thời.
+     - Đây là **ràng buộc nhiều dòng (ràng buộc giữa nhiều dòng)** theo nhóm `vehicle_id`, **không thể bảo đảm bằng ràng buộc `CHECK` một dòng** của MySQL 8.4 (và khóa chính ghép `(vehicle_id, connector_type_id)` chỉ chống trùng cặp, không giới hạn số lượng `is_primary = 1`).
+     - Cần giữ nguyên khóa chính ghép `(vehicle_id, connector_type_id)` như hiện tại và thực thi quy tắc này **một cách nguyên tử (nguyên tử)** bằng **giao dịch kết hợp khóa bản ghi xe cha** (khóa dòng `vehicles` tương ứng trước khi đặt các dòng `is_primary = 1` cũ của `vehicle_id` về `0` rồi mới gán `1` cho đầu nối mới) **hoặc bằng bộ kích hoạt phù hợp** (`BEFORE INSERT` / `BEFORE UPDATE`) để ngăn xung đột khi cập nhật đồng thời khi cập nhật đồng thời.
    - Công suất sạc dự kiến tối đa khi ghép nối sẽ lấy giá trị nhỏ nhất hợp lệ giữa công suất xe (`max_ac_power_kw` hoặc `max_dc_power_kw`), công suất chuẩn đầu nối (`connector_types.max_power_kw`) và `max_supported_power_kw` (nếu có khai báo).
-5. **Chiến lược xóa an toàn (Soft Delete + `ON DELETE RESTRICT`):**
+5. **Chiến lược xóa an toàn (xóa mềm + `ON DELETE RESTRICT`):**
    - Với `users` và `vehicles`, ưu tiên xóa mềm (`deleted_at` và `status = 'INACTIVE'` / `is_active = 0`) thay vì xóa vật lý (`DELETE`), kết hợp `ON DELETE RESTRICT` trên các FK trỏ tới `users`, `roles`, `connector_types` để bảo vệ lịch sử giao dịch toàn hệ thống.
 
 ---
 
-## 6. Các giả định thiết kế (Assumptions)
+## 6. Các giả định thiết kế (giả định)
 
-1. **Mô hình vai trò (Single Primary Role):** Trong phạm vi ChargeFlow hiện tại, mỗi tài khoản `users` giữ **1 vai trò chính** (`role_id`). Nếu giai đoạn Full cần một người dùng kiêm nhiều vai trò đồng thời (ví dụ vừa là `DRIVER` vừa là `STATION_OWNER`), cần tách bảng nối `user_roles` — điều này sẽ được đánh giá khi **TV1 và TV5 cùng chốt phạm vi MVP/Full**.
-2. **Phương thức đăng nhập:** Bảng `users` thiết kế cho đăng nhập bằng `email` + mật khẩu (`password_hash`). Nếu giai đoạn mở rộng tích hợp OAuth2/SSO (Google/Apple) hoặc OTP số điện thoại, có thể bổ sung bảng liên kết đăng nhập ngoài mà không phá vỡ cấu trúc khóa chính `user_id` hiện tại.
-3. **Thông tin định danh xe tùy chọn ở MVP:** Các trường `license_plate`, `vin`, `model_year`, `battery_capacity_kwh`, `max_ac_power_kw`, `max_dc_power_kw` cho phép `NULL` để người dùng có thể tạo nhanh hồ sơ xe tối thiểu (`brand`, `model` + đầu nối tương thích) ở giai đoạn MVP và bổ sung thông số chi tiết ở giai đoạn sau.
-4. **Dữ liệu seed danh mục chuẩn:** Các bảng `roles` và `connector_types` là dữ liệu danh mục hệ thống (master data), được khởi tạo sẵn (seed) trước khi người dùng đăng ký tài khoản hoặc khai báo xe.
+1. **Mô hình vai trò (một vai trò chính):** Trong phạm vi ChargeFlow hiện tại, mỗi tài khoản `users` giữ **1 vai trò chính** (`role_id`). Nếu giai đoạn mở rộng cần một người dùng kiêm nhiều vai trò đồng thời (ví dụ vừa là `DRIVER` vừa là `STATION_OWNER`), cần tách bảng nối `user_roles` — điều này sẽ được đánh giá khi **TV1 và TV5 cùng chốt phạm vi tối thiểu/mở rộng**.
+2. **Phương thức đăng nhập:** Bảng `users` thiết kế cho đăng nhập bằng `email` + mật khẩu (`password_hash`). Nếu giai đoạn mở rộng tích hợp đăng nhập qua bên thứ ba hoặc đăng nhập một lần (Google/Apple) hoặc OTP số điện thoại, có thể bổ sung bảng liên kết đăng nhập ngoài mà không phá vỡ cấu trúc khóa chính `user_id` hiện tại.
+3. **Thông tin định danh xe tùy chọn ở tối thiểu:** Các trường `license_plate`, `vin`, `model_year`, `battery_capacity_kwh`, `max_ac_power_kw`, `max_dc_power_kw` cho phép `NULL` để người dùng có thể tạo nhanh hồ sơ xe tối thiểu (`brand`, `model` + đầu nối tương thích) ở giai đoạn tối thiểu và bổ sung thông số chi tiết ở giai đoạn sau.
+4. **Dữ liệu dữ liệu danh mục danh mục chuẩn:** Các bảng `roles` và `connector_types` là dữ liệu danh mục hệ thống (dữ liệu danh mục gốc), được khởi tạo sẵn (dữ liệu danh mục) trước khi người dùng đăng ký tài khoản hoặc khai báo xe.
 5. **Quy ước thời gian và đơn vị:** Mọi cột `DATETIME` lưu theo múi giờ **UTC** và chuyển đổi sang múi giờ địa phương ở tầng hiển thị; mọi thông số công suất dùng đơn vị **kW**, dung lượng pin dùng **kWh**.
 
 ---
 
-## 7. Tích hợp liên module & Tổng hợp ERD toàn hệ thống (TV1 — Ngày 2)
+## 7. Tích hợp liên phân hệ & Tổng hợp sơ đồ thực thể liên kết toàn hệ thống (TV1 — Ngày 2)
 
 ### 7.1. Trách nhiệm tổng hợp của TV1 trong Ngày 2
-- Tiếp nhận bản thiết kế ERD và Data Dictionary từ các thành viên phụ trách các module còn lại.
+- Tiếp nhận bản thiết kế sơ đồ thực thể liên kết và Từ điển dữ liệu từ các thành viên phụ trách các phân hệ còn lại.
 - Đối soát việc tuân thủ **Quy ước đặt tên** (Mục 1): tên bảng số nhiều `lower_snake_case`, khóa chính/khóa ngoại chuẩn `<table>_id`, kiểu dữ liệu khớp chính xác (`BIGINT UNSIGNED` cho `user_id` và `vehicle_id`, `INT UNSIGNED` cho `role_id` và `connector_type_id`), quy tắc `ON DELETE` đồng bộ với chiến lược xóa mềm.
-- Hợp nhất các module thành **ERD toàn hệ thống ChargeFlow** (kết nối toàn bộ quan hệ liên module).
-- **Phối hợp cùng TV5 chốt danh mục phân loại MVP / Full:** xác định rõ bảng nào, cột nào và ràng buộc nào bắt buộc có trong bản **MVP** (ví dụ các trường nâng cao như `vin`, `requires_adapter`, `max_supported_power_kw` hoặc một số trạng thái mở rộng có thể xếp vào Full nếu chưa triển khai ngay).
+- Hợp nhất các phân hệ thành **sơ đồ thực thể liên kết toàn hệ thống ChargeFlow** (kết nối toàn bộ quan hệ liên phân hệ).
+- **Phối hợp cùng TV5 chốt danh mục phân loại tối thiểu / mở rộng:** xác định rõ bảng nào, cột nào và ràng buộc nào bắt buộc có trong bản **tối thiểu** (ví dụ các trường nâng cao như `vin`, `requires_adapter`, `max_supported_power_kw` hoặc một số trạng thái mở rộng có thể xếp vào mở rộng nếu chưa triển khai ngay).
 
-### 7.2. Dự kiến các khóa ngoại từ module khác trỏ đến `users(user_id)`
+### 7.2. Dự kiến các khóa ngoại từ phân hệ khác trỏ đến `users(user_id)`
 
-> **Nguyên tắc phối hợp:** Phần dưới đây chỉ liệt kê **nhu cầu tham chiếu khóa ngoại dự kiến** tới `users(user_id)` (và một số điểm chạm tham chiếu tới `vehicles` / `connector_types`) dựa trên miền nghiệp vụ của ChargeFlow, **không tự ý ấn định hoặc bịa cấu trúc bảng/cột chi tiết thuộc phạm vi module khác**. Tên bảng thực tế, tên cột FK chính xác, tính `NULL/NOT NULL` và quy tắc xóa phải được xác nhận trực tiếp với chủ từng module khi ghép ERD toàn hệ thống.
+> **Nguyên tắc phối hợp:** Phần dưới đây chỉ liệt kê **nhu cầu tham chiếu khóa ngoại dự kiến** tới `users(user_id)` (và một số điểm chạm tham chiếu tới `vehicles` / `connector_types`) dựa trên miền nghiệp vụ của ChargeFlow, **không tự ý ấn định hoặc bịa cấu trúc bảng/cột chi tiết thuộc phạm vi phân hệ khác**. Tên bảng thực tế, tên cột FK chính xác, tính `NULL/NOT NULL` và quy tắc xóa phải được xác nhận trực tiếp với chủ từng phân hệ khi ghép sơ đồ thực thể liên kết toàn hệ thống.
 
-| Module / Phạm vi | FK tới `users(user_id)` & Trạng thái xác nhận | Chủ module cần xác nhận | Các nội dung cần chốt khi tích hợp |
+| Phân hệ / Phạm vi | FK tới `users(user_id)` & Trạng thái xác nhận | Chủ phân hệ cần xác nhận | Các nội dung cần chốt khi tích hợp |
 |---|---|---|---|
-| **Module Trạm sạc & Điểm sạc** | **[Giả định cần xác nhận]** `owner_user_id` hoặc `user_id` *(bảng giao việc hiện chưa chốt FK từ module trạm về `users`)* | **TV2** | - Xác nhận có lưu liên kết chủ trạm/quản lý trạm về `users(user_id)` hay không.<br>- Nếu có, chốt tên bảng chính thức, tên cột (`owner_user_id` hay `user_id`), `NULL/NOT NULL` và quy tắc `ON DELETE RESTRICT`. |
-| **Module Đặt chỗ & Phiên sạc** | **[Đã nêu trong kế hoạch dự án]** `reservations.user_id` | **TV3** | - Giữ `reservations.user_id` → `users(user_id)` và chốt `NULL/NOT NULL`, `ON DELETE RESTRICT` để bảo toàn lịch sử.<br>- Xác nhận thêm có FK nào khác từ các bảng của TV3 tới `users(user_id)` hoặc `vehicles(vehicle_id)` hay không. |
-| **Module Thanh toán & Hóa đơn** | **[Đã nêu trong kế hoạch dự án]** `invoices.user_id`, `payments.user_id` | **TV4** | - Giữ `invoices.user_id` và `payments.user_id` → `users(user_id)`.<br>- Chốt `NULL/NOT NULL` và bắt buộc dùng `ON DELETE RESTRICT` (tuyệt đối không dùng `CASCADE` trên dữ liệu tài chính/hóa đơn). |
-| **Module Điều phối công suất & Kiểm thử** (`smart_charging_profiles`, `power_allocations`) | **Chưa có FK `users` nào được xác nhận** *(tài liệu hiện có không chỉ định FK từ `smart_charging_profiles` hoặc `power_allocations` tới `users`)* | **TV5** | - Yêu cầu **TV5** xác nhận có cần lưu người tạo hoặc người quản lý profile (`smart_charging_profiles`) hay không **trước khi thêm cột FK mới**.<br>- Không tự suy diễn thêm FK nếu TV5 chưa xác nhận nhu cầu.<br>- **TV1 và TV5 cùng chốt** phân loại phạm vi MVP / Full. |
+| **Phân hệ Trạm sạc & Điểm sạc** | **[Giả định cần xác nhận]** `owner_user_id` hoặc `user_id` *(bảng giao việc hiện chưa chốt FK từ phân hệ trạm về `users`)* | **TV2** | - Xác nhận có lưu liên kết chủ trạm/quản lý trạm về `users(user_id)` hay không.<br>- Nếu có, chốt tên bảng chính thức, tên cột (`owner_user_id` hay `user_id`), `NULL/NOT NULL` và quy tắc `ON DELETE RESTRICT`. |
+| **Phân hệ Đặt chỗ & Phiên sạc** | **[Đã nêu trong kế hoạch dự án]** `reservations.user_id` | **TV3** | - Giữ `reservations.user_id` → `users(user_id)` và chốt `NULL/NOT NULL`, `ON DELETE RESTRICT` để bảo toàn lịch sử.<br>- Xác nhận thêm có FK nào khác từ các bảng của TV3 tới `users(user_id)` hoặc `vehicles(vehicle_id)` hay không. |
+| **Phân hệ Thanh toán & Hóa đơn** | **[Đã nêu trong kế hoạch dự án]** `invoices.user_id`, `payments.payer_user_id` | **TV4** | - Giữ `invoices.user_id` và `payments.payer_user_id` → `users(user_id)`.<br>- Chốt `NULL/NOT NULL` và bắt buộc dùng `ON DELETE RESTRICT` (tuyệt đối không dùng `CASCADE` trên dữ liệu tài chính/hóa đơn). |
+| **Phân hệ Điều phối công suất & Kiểm thử** (`smart_charging_profiles`, `power_allocations`) | **Chưa có FK `users` nào được xác nhận** *(tài liệu hiện có không chỉ định FK từ `smart_charging_profiles` hoặc `power_allocations` tới `users`)* | **TV5** | - Yêu cầu **TV5** xác nhận có cần lưu người tạo hoặc người quản lý cấu hình (`smart_charging_profiles`) hay không **trước khi thêm cột FK mới**.<br>- Không tự suy diễn thêm FK nếu TV5 chưa xác nhận nhu cầu.<br>- **TV1 và TV5 cùng chốt** phân loại phạm vi tối thiểu / mở rộng. |
 
-### 7.3. Điểm chạm tích hợp bổ sung từ Module A sang các module khác (cần đối soát)
-- **Từ `vehicles(vehicle_id)`:** Dự kiến module Đặt chỗ / Phiên sạc (xác nhận với **TV3**) sẽ tham chiếu `vehicle_id` để lưu xe tham gia đặt chỗ/phiên sạc và đối chiếu công suất sạc.
-- **Từ `connector_types(connector_type_id)`:** Dự kiến module Trạm sạc / Cổng sạc (xác nhận với **TV2**) sẽ tham chiếu `connector_type_id` trên thực thể súng sạc/cổng sạc của trụ để hệ thống lọc được trạm sạc tương thích với danh sách trong `vehicle_connector_compatibility`.
+### 7.3. Điểm chạm tích hợp bổ sung từ Phân hệ A sang các phân hệ khác (cần đối soát)
+- **Từ `vehicles(vehicle_id)`:** Dự kiến phân hệ Đặt chỗ / Phiên sạc (xác nhận với **TV3**) sẽ tham chiếu `vehicle_id` để lưu xe tham gia đặt chỗ/phiên sạc và đối chiếu công suất sạc.
+- **Từ `connector_types(connector_type_id)`:** Dự kiến phân hệ trạm sạc / Cổng sạc (xác nhận với **TV2**) sẽ tham chiếu `connector_type_id` trên thực thể súng sạc/cổng sạc của trụ để hệ thống lọc được trạm sạc tương thích với danh sách trong `vehicle_connector_compatibility`.
